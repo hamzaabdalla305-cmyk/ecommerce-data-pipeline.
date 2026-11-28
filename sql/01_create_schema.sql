@@ -1,4 +1,4 @@
--- Olist data warehouse: star schema and staging table
+-- Olist data warehouse: star schema
 -- Run once in the database olist_db, before etl_pipeline.py
 
 CREATE TABLE IF NOT EXISTS dim_date (
@@ -53,9 +53,13 @@ CREATE TABLE IF NOT EXISTS fact_order_items (
     order_estimated_delivery_date TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS stg_order_reviews (
+-- Order-level dimension: one row per order (unique order_id).
+-- It is related to fact_order_items by order_id in Power BI.
+-- There is no foreign key in PostgreSQL, because many orders have no review.
+CREATE TABLE IF NOT EXISTS dim_reviews (
+    review_sk SERIAL PRIMARY KEY,
+    order_id VARCHAR(50) UNIQUE NOT NULL,
     review_id VARCHAR(50),
-    order_id VARCHAR(50),
     review_score INT,
     review_creation_date TIMESTAMP,
     review_answer_timestamp TIMESTAMP
