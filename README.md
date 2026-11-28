@@ -6,7 +6,7 @@ Graduation project, University of Gadarif, Faculty of Computer Science and Infor
 
 ## Overview
 
-This project extracts the Olist Brazilian E-Commerce public dataset (nine related tables), profiles and cleans it, and loads it into a PostgreSQL data warehouse designed as a Kimball star schema. Five business KPIs are then calculated with SQL and checked against the business rules.
+This project extracts the Olist Brazilian E-Commerce public dataset (nine related tables), profiles and cleans it, and loads it into a PostgreSQL data warehouse designed as a Kimball star schema. Five business KPIs are calculated with SQL, checked against the business rules, and presented in a Power BI dashboard.
 
 ## Technology Stack
 
@@ -16,17 +16,17 @@ This project extracts the Olist Brazilian E-Commerce public dataset (nine relate
 | Loading | SQLAlchemy, psycopg2 |
 | Data warehouse | PostgreSQL (database `olist_db`) |
 | Analysis | SQL |
-| Visualization (Phase 7) | Power BI |
+| Visualization | Power BI |
 
 ## Architecture
 
 CSV files → source profiling → Python ETL (extract, clean, transform) → PostgreSQL star schema → SQL KPIs → Power BI
 
 - **Fact table:** `fact_order_items` (one row per order item)
-- **Dimensions:** `dim_customer`, `dim_product`, `dim_seller`, `dim_date`
-- **Staging:** `stg_order_reviews` (deduplicated reviews, kept outside the star schema to avoid inflating measures)
+- **Dimensions:** `dim_customer`, `dim_product`, `dim_seller`, `dim_date`, and `dim_reviews`
+- **`dim_reviews`:** an order-level dimension with one row per order (the latest review is kept). It is related to the fact table by `order_id` in Power BI. Because `order_id` is unique, no review is repeated and the fact measures do not change.
 
-## Results (Phases 1 to 6)
+## Results
 
 | Table | Rows loaded |
 |---|---|
@@ -35,7 +35,7 @@ CSV files → source profiling → Python ETL (extract, clean, transform) → Po
 | dim_product | 32,951 |
 | dim_seller | 3,095 |
 | fact_order_items | 112,650 |
-| stg_order_reviews | 98,673 |
+| dim_reviews | 98,673 |
 
 | KPI | Result |
 |---|---|
@@ -46,6 +46,26 @@ CSV files → source profiling → Python ETL (extract, clean, transform) → Po
 | Late deliveries | 7.91% |
 | Average review score | 4.09 / 5 |
 
+## Dashboard
+
+The Power BI dashboard has three pages: Overview, Sales Analysis, and Delivery & Customer Satisfaction. Its figures match the SQL results above. The `.pbix` file is not included; the model and measures are described in `docs/07-power-bi-dashboard.md`.
+
+
+
+![Overview](docs/images/dashboard-overview.jpg)
+
+
+
+
+![Sales Analysis](docs/images/dashboard-sales.jpg)
+
+
+
+
+![Delivery and Satisfaction](docs/images/dashboard-delivery.jpg)
+
+
+
 ## Project Roadmap
 
 - [x] Phase 1: Business Requirements
@@ -54,16 +74,17 @@ CSV files → source profiling → Python ETL (extract, clean, transform) → Po
 - [x] Phase 4: Data Warehouse Schema Design
 - [x] Phase 5: ETL Pipeline Implementation
 - [x] Phase 6: Data Validation and KPI Analysis
-- [ ] Phase 7: Analytical Reports (Power BI)
+- [x] Phase 7: Analytical Reports (Power BI)
 
 ## Repository Structure
 
 | Path | Description |
 |---|---|
 | `profiler.py` | Data profiling for the nine source tables and their relationships |
-| `etl_pipeline.py` | ETL script that loads the star schema and the staging table |
+| `etl_pipeline.py` | ETL script that loads the star schema and the reviews dimension |
 | `sql/` | Schema creation script and KPI queries |
 | `docs/` | Documentation for each phase |
+| `docs/images/` | Dashboard screenshots |
 
 ## How to Run
 
@@ -82,4 +103,4 @@ CSV files → source profiling → Python ETL (extract, clean, transform) → Po
 - Mohammed Khalid Al-Tayeb Othman
 - Musab Babiker Abdalla Idris
 
-Supervisor: Reem Nabulsi
+Supervisor:Reem Nabulsi
