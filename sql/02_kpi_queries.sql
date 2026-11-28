@@ -34,20 +34,31 @@ FROM fact_order_items
 WHERE order_status = 'delivered'
   AND order_delivered_customer_date IS NOT NULL;
 
--- KPI 5a: Customer Satisfaction (average score)
+-- KPI 5a: Customer Satisfaction (average score, one review per order)
 SELECT
     ROUND(AVG(review_score), 2) AS avg_review_score,
     COUNT(*) AS total_reviews
-FROM stg_order_reviews;
+FROM dim_reviews;
 
 -- KPI 5b: Customer Satisfaction (score distribution)
 SELECT
     review_score,
     COUNT(*) AS num_reviews,
     ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS percentage
-FROM stg_order_reviews
+FROM dim_reviews
 GROUP BY review_score
 ORDER BY review_score DESC;
+
+-- Check: dim_reviews has one row per order (both values must be 98673)
+SELECT COUNT(*) AS n_rows, COUNT(DISTINCT order_id) AS distinct_orders
+FROM dim_reviews;
+
+-- Check: fact rows and revenue are unchanged after joining dim_reviews on its unique key
+-- (must be 112650 rows and 13496408.43)
+SELECT COUNT(*) AS rows_after_join,
+       SUM(f.price) FILTER (WHERE f.order_status <> 'canceled') AS revenue
+FROM fact_order_items f
+LEFT JOIN dim_reviews r ON f.order_id = r.order_id;
 
 -- Optional check: revenue including canceled orders
 SELECT SUM(price) AS revenue_including_canceled
