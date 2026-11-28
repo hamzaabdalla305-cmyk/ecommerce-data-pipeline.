@@ -48,7 +48,7 @@ Calculated over order items of orders with status `delivered` and a delivery dat
 
 ## 5. Customer Satisfaction
 
-Calculated on `stg_order_reviews`, which holds one review per order.
+Calculated on `dim_reviews`, which holds one review per order. The queries were run on `dim_reviews` directly, so reviews are not repeated by joins. Because `order_id` is unique in `dim_reviews`, joining it to the fact table on `order_id` keeps the 112,650 fact rows and the revenue unchanged.
 
 | Score | Reviews | Share |
 |---|---|---|
@@ -58,21 +58,22 @@ Calculated on `stg_order_reviews`, which holds one review per order.
 | 2 | 3,131 | 3.17% |
 | 1 | 11,363 | 11.52% |
 
-- 77.06% of the reviews are 4 or 5.
-- Customers who are unhappy tend to give the lowest score: 1 star is much more common than 2 stars.
-- The query was run on the staging table directly and not through the fact table, so reviews are not repeated by joins.
+- 77.06% of the reviews are 4 or 5 stars.
+- Unhappy customers tend to give the lowest score: 1 star is much more common than 2 stars.
 
 ## Validation Checks
 
-- The score distribution adds up to 98,673, the number of rows in `stg_order_reviews`.
-- `fact_order_items` has 112,650 rows, the same as the source `order_items`.
+- The score distribution adds up to 98,673, the number of rows in `dim_reviews`, and `order_id` is unique (98,673 distinct values).
+- `fact_order_items` has 112,650 rows, the same as the source `order_items`, before and after joining `dim_reviews` on `order_id`.
+- Total revenue is 13,496,408.43 before and after that join.
 - The average review score is consistent with the value seen when profiling the source table (4.09).
 - AOV uses distinct orders, as the business rules require.
 
 ## Limitations
 
-- The delivery KPIs count order items, so an order with several items is counted once per item. An optional order-level version of the query is in the SQL file.
+- The delivery KPIs count order items, so an order with several items is counted once per item. An order-level version of the query is in the SQL file.
 - Revenue excludes canceled orders only, as the business rule states. Orders in other statuses that have items (for example shipped) are included.
+- About 768 orders have no review, so review measures describe reviewed orders only.
 
 ## Next Step
 
