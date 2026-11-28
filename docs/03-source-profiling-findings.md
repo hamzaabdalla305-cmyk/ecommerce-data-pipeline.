@@ -46,7 +46,7 @@ Relationship checks compare the set of key values in a parent table with the set
 |---|---|---|---|
 | 1 | `customer_id` identifies an order, not a person. | `dim_customer` is built on `customer_unique_id`. | Implemented |
 | 2 | 610 products without a category. | Category set to `Unknown`. | Implemented |
-| 3 | Reviews: more than one per order and repeated review ids. | Keep the latest review per order (by `review_answer_timestamp`) in `stg_order_reviews`. | Implemented (98,673 rows) |
+| 3 | Reviews: more than one per order and repeated review ids. | Keep the latest review per order (by `review_answer_timestamp`) in `dim_reviews`, with `order_id` unique. | Implemented (98,673 rows) |
 | 4 | 775 orders without items. | Not an error. The fact table is built from `order_items`, so these orders are not loaded. 99% are canceled or unavailable. | Implemented |
 | 5 | Date columns stored as text. | Converted to datetime in the ETL for every date that is used. | Implemented |
 | 6 | 2,965 orders without a delivery date. | The date stays empty in the fact table. Delivery KPIs use delivered orders with a delivery date only. | Implemented |
