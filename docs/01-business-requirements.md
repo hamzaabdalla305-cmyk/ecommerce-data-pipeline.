@@ -56,9 +56,9 @@ The objective of this project is to design and implement an ETL pipeline that in
 ## Data Warehouse Requirements
 
 - Use one central fact table at the order-item level.
-- Support product, customer, seller, and date analysis.
+- Support product, customer, seller, date, and review analysis.
 - Provide the data required to calculate the five KPIs.
-- Preserve valid relationships between entities using foreign keys.
+- Preserve valid relationships between entities.
 - Prevent duplicate records and inflated measures caused by one-to-many joins.
 - Support reliable and reproducible analytical reporting.
 
@@ -70,7 +70,7 @@ The objective of this project is to design and implement an ETL pipeline that in
 - Fact and dimension design.
 - ETL pipeline development (Python and Pandas to PostgreSQL).
 - KPI queries and validation.
-- Power BI dashboard (Phase 7).
+- Power BI dashboard.
 
 **Profiled but not loaded**
 
